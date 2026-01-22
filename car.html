@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supercars Gallery | Official</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;600&family=Noto+Sans+Lao:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --card-bg: #0a0a0a;
+            --accent-purple: #9f9aa3; 
+            --text-main: #ffffff;
+            --text-dim: #888888;
+            --nav-bg: #0e0d0d;
+            --border-color: #222222;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Sans Lao', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo, .nav-link, .sync, .btn-main { 
+            font-family: 'Syncopate', 'Noto Sans Lao', sans-serif; 
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; z-index: 1000;
+            background-color: var(--nav-bg);
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .logo span { color: var(--accent-purple); }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-link { font-size: 0.85rem; text-decoration: none; color: var(--text-main); cursor: pointer; letter-spacing: 1px; }
+        .nav-link:hover, .nav-link.active { color: var(--accent-purple); }
+
+        /* --- SECTION CONTROLLER --- */
+        section { display: none; min-height: 100vh; width: 100%; padding: 120px 8% 50px; }
+        section.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- HOME --- */
+        #home {
+            padding: 0; display: none; align-items: flex-start;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1920');
+            background-size: cover; background-position: center;
+        }
+        #home.active { display: flex; }
+        .hero-content { padding-top: 11.5%; padding-left: 8%; }
+        .hero-content h1 { font-size: 4rem; line-height: 1.3; margin: 0; }
+        .hero-content p { color: var(--text-dim); margin: 20px 0 40px; letter-spacing: 2px; font-size: 1.2rem; }
+
+        .btn-main {
+            padding: 15px 45px; background: transparent; border: 2px solid var(--accent-purple);
+            color: white; cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-main:hover { background: var(--accent-purple); color: black; box-shadow: 0 0 20px var(--accent-purple); }
+
+        /* --- GALLERY GRID --- */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+        .car-card { background: var(--card-bg); border-radius: 15px; overflow: hidden; border: 1px solid #222; position: relative; }
+        .car-card img { width: 100%; height: 220px; object-fit: cover; }
+        .car-info { padding: 25px; }
+        .car-info h3 { margin: 0; font-size: 1.1rem; }
+        .car-stats { color: var(--accent-purple); font-size: 0.8rem; margin: 15px 0; display: flex; gap: 15px; }
+        .price { font-size: 1.4rem; font-weight: bold; color: var(--accent-purple); margin-bottom: 15px; }
+
+        /* --- PAYMENT SECTION STYLES --- */
+        .payment-card { 
+            background: var(--card-bg); padding: 40px; border-radius: 20px; 
+            border: 1px solid var(--border-color); max-width: 550px; margin: 0 auto; 
+        }
+        .summary-box { background: #111; padding: 25px; border-left: 4px solid var(--accent-purple); margin-bottom: 30px; border-radius: 12px; }
+        .qr-section { text-align: center; margin-bottom: 30px; padding: 20px; border: 1px dashed #333; border-radius: 15px; background: #050505; }
+        .qr-code { width: 180px; margin: 15px 0; border-radius: 10px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-size: 0.8rem; color: var(--accent-purple); font-family: 'Noto Sans Lao'; font-weight: bold;}
+        input, textarea { width: 100%; padding: 14px; background: #000; border: 1px solid #333; color: white; border-radius: 8px; font-family: 'Noto Sans Lao'; }
+        .datetime-row { display: flex; gap: 15px; }
+        .datetime-row .form-group { flex: 1; }
+        #result-display { display: none; margin-top: 30px; padding: 25px; background: #050505; border-radius: 15px; border: 1px solid #28a745; }
+        .preview-img { width: 100%; border-radius: 10px; margin-top: 15px; border: 1px solid #222; }
+
+        /* --- CART SIDEBAR --- */
+        .cart-sidebar {
+            position: fixed; right: -400px; top: 0; width: 380px; height: 100%;
+            background: #0a0a0a; border-left: 1px solid var(--border-color);
+            padding: 30px; z-index: 2000; box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column;
+        }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .close-btn { cursor: pointer; font-size: 1.8rem; color: var(--text-dim); }
+        #cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; background: #111; padding: 15px; border-radius: 10px; margin-bottom: 10px; }
+
+        /* --- MODALS --- */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 3000; align-items: center; justify-content: center; }
+        .login-box { 
+            background: #0a0a0a; padding: 40px; border: 1px solid var(--accent-purple); 
+            width: 380px; text-align: center; border-radius: 15px; position: relative;
+        }
+        .login-close {
+            position: absolute; top: 15px; right: 20px; color: var(--text-dim);
+            font-size: 1.5rem; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">SUPER<span>CARS</span> GALLERY</div>
+        <div class="nav-links">
+            <div class="nav-link active" onclick="showSection('home')">ໜ້າຫຼັກ</div>
+            <div class="nav-link" onclick="handleProtectedAccess('gallery')">ລາຍການລົດ</div>
+            <div class="nav-link" onclick="showSection('about')">ກ່ຽວກັບພວກເຮົາ</div>
+            <div class="nav-link" onclick="showSection('contact')">ຕິດຕໍ່ພວກເຮົາ</div>
+            <div class="nav-link" onclick="handleProtectedAccess('cart')">ກະຕ່າສິນຄ້າ</div>
+        </div>
+    </nav>
+
+    <section id="home" class="active">
+        <div class="hero-content">
+            <h1>ເໜືອກວ່າຄວາມໄວ.<br>ເໜືອກວ່າຄວາມຫຼູຫຼາ.</h1>
+            <p>ສຳຜັດກັບໂລກແຫ່ງລົດຊຸບເປີຄາທີ່ພິເສດທີ່ສຸດ</p>
+            <button class="btn-main" onclick="handleProtectedAccess('gallery')">ຄົ້ນຫາຕອນນີ້</button>
+        </div>
+    </section>
+
+    <section id="gallery">
+        <h2 class="sync" style="text-align: center; font-size: 2.5rem; letter-spacing: 5px; margin-bottom: 50px;">ລົດທັງໝົດ</h2>
+        <div class="gallery-grid">
+            <div class="car-card">
+                <img src="https://www.europeanprestige.co.uk/blobs/stock/404/images/f1c7455d-bb63-41c7-8dcf-f96efb7f3992/hi4a7546.jpg?width=2000&height=1333">
+                <div class="car-info">
+                    <h3>FERRARI SF90</h3>
+                    <div class="car-stats"><span>986 HP</span><span>2.5s 0-60</span></div>
+                    <div class="price">$900,000</div>
+                    <button class="btn-main" onclick="addToCart('FERRARI SF90', 900000)">ເພີ່ມເຂົ້າກະຕ່າ</button>
+                </div>
+            </div>
+            <div class="car-card">
+                <img src="https://images.carexpert.com.au/resize/800/-/cms/v1/media/2025-05-2025-lamborghini-revuelto-review-australia-carexpert-09240.jpg">
+                <div class="car-info">
+                    <h3>Lamborghini Revuelto</h3>
+                    <div class="car-stats"><span>1001 HP</span><span>2.5s 0-60</span></div>
+                    <div class="price">$680,000</div>
+                    <button class="btn-main" onclick="addToCart('Lambo Revuelto', 680000)">ເພີ່ມເຂົ້າກະຕ່າ</button>
+                </div>
+            </div>
+            <div class="car-card">
+                <img src="https://i3.ytimg.com/vi/Fpl6a9NJIiY/maxresdefault.jpg">
+                <div class="car-info">
+                    <h3>Porsche 911 GT3 RS</h3>
+                    <div class="car-stats"><span>518 HP</span><span>3.0s 0-60</span></div>
+                    <div class="price">$250,000</div>
+                    <button class="btn-main" onclick="addToCart('Porsche 911 GT3 RS', 250000)">ເພີ່ມເຂົ້າກະຕ່າ</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <div style="display: flex; align-items: center; gap: 60px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h2 class="sync" style="font-size: 2.8rem; margin-bottom: 30px; line-height: 1.2;">ສ້າງສັນຄວາມ <br><span style="color: var(--accent-purple);">ພິເສດ.</span></h2>
+                    <p style="color:var(--text-dim); line-height: 1.8; font-size: 1.1rem; margin-bottom: 25px;">
+                    ສ້າງຕັ້ງຂຶ້ນໃນໃຈກາງນະຄອນຫຼວງວຽງຈັນ, Supercars Gallery ເປັນຫຼາຍກວ່າຫ້ອງວາງສະແດງລົດ — ມັນຄືບ່ອນລວບລວມຜົນງານສິລະປະແຫ່ງຍານຍົນ. ພວກເຮົາຊ່ຽວຊານໃນການຈັດຫາລົດທີ່ມີການຜະລິດຈຳກັດທີ່ສຸດໃນໂລກ, ຕັ້ງແຕ່ພະລັງ V12 ຂອງອີຕາລີ ໄປຈົນເຖິງອະນາຄົດຂອງລົດໄຟຟ້າໄຮເປີຄາ.
+                    </p>
+                    <p style="color:var(--text-dim); line-height: 1.8; font-size: 1.1rem;">
+                    ພາລະກິດຂອງພວກເຮົາແມ່ນເພື່ອມອບປະສົບການທີ່ດີທີ່ສຸດໃຫ້ກັບນັກສະສົມທີ່ຕ້ອງການຄວາມເປັນເລີດທາງດ້ານວິສະວະກຳ ແລະ ຄວາມຫຼູຫຼາ.
+                    </p>
+                </div>
+            
+                <div style="flex: 1; min-width: 300px; height: 300px; border-radius: 20px; overflow: hidden; border: 1px solid #333; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+                    <img src="https://www.the-sun.com/wp-content/uploads/sites/6/2024/04/newspress-collage-nek3vhvfv-1713302949434.jpg?quality=80&strip=all&1713288888" 
+                         style="width: 100%; height: 100%; object-fit: cover; display: block;" 
+                         alt="Showroom">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 30px; margin-top: 80px; padding-top: 40px; border-top: 1px solid #222; text-align: center;">
+                <div>
+                    <h3 class="sync" style="font-size: 1.5rem; color: var(--accent-purple); margin: 0;">1500+</h3>
+                    <p style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px;">ລົດທີ່ຂາຍອອກ</p>
+                </div>
+                <div>
+                    <h3 class="sync" style="font-size: 1.5rem; color: var(--accent-purple); margin: 0;">24/7</h3>
+                    <p style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px;">ບໍລິການ VIP</p>
+                </div>
+                <div>
+                    <h3 class="sync" style="font-size: 1.5rem; color: var(--accent-purple); margin: 0;">0-100</h3>
+                    <p style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px;">ບໍລິການດີເຢ້ຽມ</p>
+                </div>
+                <div>
+                    <h3 class="sync" style="font-size: 1.5rem; color: var(--accent-purple); margin: 0;">GLOBAL</h3>
+                    <p style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px;">ຈັດສົ່ງທົ່ວໂລກ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+            <h2 class="sync" style="font-size: 2.5rem; letter-spacing: 5px; margin-bottom: 20px;">ຕິດຕໍ່ພວກເຮົາ</h2>
+            <p style="color: var(--text-dim); margin-bottom: 50px; letter-spacing: 2px;">ນັດໝາຍເຂົ້າຊົມ ຫຼື ສອບຖາມຂໍ້ມູນກ່ຽວກັບລົດແຕ່ລະລຸ້ນ</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 50px; text-align: left;">
+                <div>
+                    <div style="margin-bottom: 30px;">
+                        <h4 class="sync" style="color: var(--accent-purple); font-size: 0.8rem;">ສະຖານທີ່</h4>
+                        <p style="font-size: 0.9rem; color: #ccc;">123 ຖະໜົນຄວາມໄວ, ເຂດຫຼູຫຼາ<br>ນະຄອນຫຼວງວຽງຈັນ, ລາວ</p>
+                    </div>
+                    <div style="margin-bottom: 30px;">
+                        <h4 class="sync" style="color: var(--accent-purple); font-size: 0.8rem;">ເບີໂທຕິດຕໍ່</h4>
+                        <p style="font-size: 0.9rem; color: #ccc;">+856 20 5555 9999</p>
+                    </div>
+                    <div>
+                        <h4 class="sync" style="color: var(--accent-purple); font-size: 0.8rem;">ອີເມວ</h4>
+                        <p style="font-size: 0.9rem; color: #ccc;">vip@supercars-gallery.com</p>
+                    </div>
+                </div>
+
+                <div style="background: var(--card-bg); padding: 30px; border: 1px solid var(--border-color); border-radius: 15px;">
+                    <div class="form-group">
+                        <label>ຊື່ຂອງທ່ານ</label>
+                        <input type="text" placeholder="ໃສ່ຊື່ຂອງທ່ານ">
+                    </div>
+                    <div class="form-group">
+                        <label>ຂໍ້ຄວາມ</label>
+                        <textarea rows="4" placeholder="ພວກເຮົາສາມາດຊ່ວຍຫຍັງທ່ານໄດ້ແດ່?"></textarea>
+                    </div>
+                    <button class="btn-main" style="width: 100%; margin-top: 10px;">ສົ່ງຂໍ້ຄວາມ</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="payment">
+        <div class="payment-card">
+            <h2 class="sync" style="text-align:center; margin-top: 0;">ໃບບິນຊຳລະເງິນ</h2>
+            
+            <div class="summary-box">
+                <div style="margin-bottom:12px;">
+                    <span class="sync" style="font-size: 0.7rem; color: var(--accent-purple);">ລາຍການ:</span><br>
+                    <span id="pNames">ບໍ່ມີ</span>
+                </div>
+                <div>
+                    <span class="sync" style="font-size: 0.7rem; color: var(--accent-purple);">ຍອດລວມ:</span><br>
+                    <span id="pTotal" style="color:var(--accent-purple); font-size:1.8em; font-weight:bold;">0</span> <b class="sync">USD</b>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <div style="font-size: 0.8rem;" class="sync">ສະແກນເພື່ອໂອນເງິນ</div>
+                <img src="bankqr.jpg" alt="QR Pay" class="qr-code">
+            </div>
+
+            <div class="form-group">
+                <label>ຊື່ ແລະ ນາມສະກຸນ / ເບີໂທ:</label>
+                <input type="text" id="uName" placeholder="ໃສ່ຊື່ ແລະ ເບີໂທລະສັບ">
+            </div>
+
+            <div class="datetime-row">
+                <div class="form-group">
+                    <label>ວັນທີ:</label>
+                    <input type="date" id="transferDate">
+                </div>
+                <div class="form-group">
+                    <label>ເວລາ:</label>
+                    <input type="time" id="transferTime">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ທີ່ຢູ່ຈັດສົ່ງ:</label>
+                <textarea id="uAddr" rows="2" placeholder="ບ້ານ, ເມືອງ, ແຂວງ"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>ອັບໂຫຼດໃບໂອນ (Slip):</label>
+                <input type="file" id="uFile" accept="image/*">
+            </div>
+
+            <button class="btn-submit btn-main" style="width: 100%;" onclick="confirmPayment()">ຢືນຢັນການຊຳລະ</button>
+
+            <div id="result-display">
+                <h3 class="sync" style="color:#28a745; text-align:center;">✅ ສົ່ງຂໍ້ມູນສຳເລັດ</h3>
+                <p id="finalInfo" style="font-size: 0.9rem; color: #ccc;"></p>
+                <label>ຕົວຢ່າງໃບບິນ:</label>
+                <img id="viewImg" class="preview-img">
+                <button onclick="showSection('home')" class="btn-main" style="width:100%; margin-top:20px; font-size: 0.7rem;">ກັບຄືນໜ້າຫຼັກ</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2 class="sync" style="font-size: 1.2rem; margin:0;">ລົດທີ່ທ່ານເລືອກ</h2>
+            <div class="close-btn" onclick="closeCart()">&times;</div>
+        </div>
+        <div id="cart-items"></div>
+        <div style="border-top: 1px solid #333; padding-top: 20px; margin-top: 20px;">
+            <div class="sync" style="display:flex; justify-content:space-between; font-size: 0.9rem;">
+                <span>ຍອດລວມ:</span>
+                <span id="cart-total" style="color:var(--accent-purple)">$0</span>
+            </div>
+            <button class="btn-main" style="width:100%; margin-top:30px;" onclick="goToPaymentSection()">ດຳເນີນການຊຳລະເງິນ</button>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="login-box">
+            <div class="login-close" onclick="hideLogin()">&times;</div>
+            <h2 class="sync">ເຂົ້າສູ່ລະບົບ</h2>
+            <input type="text" id="userInput" placeholder="ຊື່ຜູ້ໃຊ້ (admin)" style="width:100%; margin-bottom: 10px; padding: 10px; background: #111; border: 1px solid #333; color: white;">
+            <input type="password" id="passInput" placeholder="ລະຫັດຜ່ານ (1234)" style="width:100%; margin-bottom: 20px; padding: 10px; background: #111; border: 1px solid #333; color: white;">
+            <button class="btn-main" style="width:100%" onclick="attemptLogin()">ເຂົ້າຊົມຄໍເລັກຊັນ</button>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let cart = [];
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            if(target) target.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function handleProtectedAccess(target) {
+            if (!isLoggedIn) showLogin();
+            else (target === 'cart') ? openCart() : showSection(target);
+        }
+
+        function showLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+        function hideLogin() { document.getElementById('loginModal').style.display = 'none'; }
+
+        function attemptLogin() {
+            if (document.getElementById('userInput').value === "admin" && document.getElementById('passInput').value === "1234") {
+                isLoggedIn = true;
+                hideLogin(); 
+                showSection('gallery');
+            } else { alert("ຂໍ້ມູນເຂົ້າສູ່ລະບົບບໍ່ຖືກຕ້ອງ"); }
+        }
+
+        function openCart() { document.getElementById('cartSidebar').classList.add('open'); }
+        function closeCart() { document.getElementById('cartSidebar').classList.remove('open'); }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            openCart();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div style="font-size:0.9rem">
+                            <b>${item.name}</b><br>
+                            <span style="color:var(--accent-purple)">$${item.price.toLocaleString()}</span>
+                        </div>
+                        <span onclick="removeFromCart(${index})" style="cursor:pointer; color:#ff4747;">✕</span>
+                    </div>`;
+            });
+            totalEl.innerText = '$' + total.toLocaleString();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function goToPaymentSection() {
+            if (cart.length === 0) { alert("ກະຕ່າຂອງທ່ານວ່າງເປົ່າ!"); return; }
+            const carNames = cart.map(item => item.name).join(', ');
+            const totalAmount = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('pNames').innerText = carNames;
+            document.getElementById('pTotal').innerText = totalAmount.toLocaleString();
+            document.getElementById('transferDate').value = new Date().toISOString().split('T')[0];
+            closeCart();
+            showSection('payment');
+        }
+
+        function confirmPayment() {
+            const name = document.getElementById('uName').value;
+            const addr = document.getElementById('uAddr').value;
+            const file = document.getElementById('uFile').files[0];
+            if(!name || !addr || !file) { alert("ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ"); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('viewImg').src = e.target.result;
+                document.getElementById('finalInfo').innerHTML = `
+                    <strong>ລູກຄ້າ:</strong> ${name}<br>
+                    <strong>ທີ່ຢູ່:</strong> ${addr}<br>
+                    <strong>ລາຍການລົດ:</strong> ${document.getElementById('pNames').innerText}
+                `;
+                document.getElementById('result-display').style.display = 'block';
+                document.getElementById('result-display').scrollIntoView({ behavior: 'smooth' });
+            }
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
